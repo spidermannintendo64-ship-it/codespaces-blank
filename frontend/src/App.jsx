@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 
-const API_BASE = 'http://localhost:8000/api/v1';
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://upgraded-doodle-69jgxg597vv7247g4-8000.app.github.dev/api/v1';
 
 export default function App() {
   const [items, setItems] = useState([]);

@@ -1,5 +1,6 @@
 from datetime import datetime
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from database import Base, engine, get_db
@@ -14,6 +15,15 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 class TrackItemRequest(BaseModel):
     competitor_name: str
     product_name: str
@@ -23,13 +33,16 @@ class TrackItemRequest(BaseModel):
     price_selector: str
     stock_selector: str | None = None
 
+
 class SimulateUpdateRequest(BaseModel):
     simulated_price: float
     simulated_in_stock: bool
 
+
 @app.get("/")
 def health_check():
     return {"status": "online", "service": "Competitor & Market Price Monitor"}
+
 
 @app.post("/api/v1/items/track", tags=["Tracking"])
 def track_new_item(payload: TrackItemRequest, db: Session = Depends(get_db)):
@@ -51,6 +64,7 @@ def track_new_item(payload: TrackItemRequest, db: Session = Depends(get_db)):
             "error": str(e),
         }
 
+
 @app.get("/api/v1/items", tags=["Tracking"])
 def list_tracked_items(db: Session = Depends(get_db)):
     items = db.query(TrackedCompetitorItem).all()
@@ -71,10 +85,12 @@ def list_tracked_items(db: Session = Depends(get_db)):
         for i in items
     ]
 
+
 @app.post("/api/v1/scan/all", tags=["Scanner"])
 def run_full_market_scan(db: Session = Depends(get_db)):
     monitor = MarketMonitorEngine(db)
     return {"results": monitor.scan_all()}
+
 
 @app.post("/api/v1/items/{item_id}/simulate", tags=["Testing & Simulation"])
 def simulate_market_change(item_id: int, payload: SimulateUpdateRequest, db: Session = Depends(get_db)):
@@ -118,6 +134,7 @@ def simulate_market_change(item_id: int, payload: SimulateUpdateRequest, db: Ses
         "price_gap_vs_ours": price_gap,
         "events_triggered": events,
     }
+
 
 @app.get("/api/v1/alerts", tags=["Intelligence & Alerts"])
 def get_market_alerts(limit: int = 30, db: Session = Depends(get_db)):

@@ -1,6 +1,6 @@
 # Competitor & Market Price Monitor
 
-A web application for tracking competitor pricing, price gaps against target thresholds, and stock availability to support pricing and market decisions[cite: 1, 8].
+A web application for tracking competitor pricing, price gaps against target thresholds, and stock availability to support pricing and market decisions.
 
 ## Features
 - **Tracked Product Overview:** Displays tracked item count, in-stock rate, and recorded alerts at a glance[cite: 1].
